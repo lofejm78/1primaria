@@ -788,19 +788,15 @@ tr.me{background:#fff3cd;}
 
     function fresh(name) { return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), name, history: [] }; }
     function loadState() {
-      try { db = JSON.parse(localStorage.getItem('mm_jugadores')); } catch (e) {}
-      if (!db) {
-        db = { cur: 0, list: [] };
-        try {
-          const old = JSON.parse(localStorage.getItem('matematicas_magicas_v2'));
-          if (old) db.list.push({ ...fresh('Jugador 1'), ...old });
-        } catch (e) {}
-      }
+      try { db = JSON.parse(localStorage.getItem('primaria1_v1')); } catch (e) {}
+      if (!db) db = { cur: 0, list: [] };
+      // borra los datos guardados por las versiones de prueba
+      try { ['mm_jugadores', 'matematicas_magicas_v2'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
       return db.list[db.cur] || fresh('');
     }
 
     function saveState() {
-      try { localStorage.setItem('mm_jugadores', JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem('primaria1_v1', JSON.stringify(db)); } catch (e) {}
       updateHUD();
     }
 
@@ -2143,6 +2139,24 @@ const farm = () => {
 grid.insertAdjacentHTML('beforeend', '<button class="game-card c2" id="farm"><div class="emoji-big">🐾</div><h3>Animales</h3></button>');
 $('farm').onclick = farm;
 $('back').addEventListener('click', () => { turn++; stop(); });
+})();
+</script>
+<script>
+(() => {
+  document.querySelector('#screen-ranking .game-panel').insertAdjacentHTML('beforeend', `<hr><p>🧑‍🏫 Zona del adulto: escribe BORRAR y elige</p><div class="row"><input id="del-word" maxlength="6" autocomplete="off" placeholder="BORRAR"><button class="btn-icon" id="del-one">🗑️ Borrar mi jugador</button><button class="btn-icon" id="del-all">♻️ Borrar todo</button></div><p id="del-msg"></p>`);
+  const $ = id => document.getElementById(id);
+  const sure = () => { const ok = $('del-word').value.trim().toUpperCase() === 'BORRAR'; $('del-msg').textContent = ok ? '' : 'Primero escribe BORRAR en la casilla.'; return ok; };
+  $('del-one').onclick = () => {
+    if (!sure()) return;
+    db.list.splice(db.cur, 1); db.cur = -1;
+    try { localStorage.setItem('primaria1_v1', JSON.stringify(db)); localStorage.removeItem('matematicas_magicas_v2'); } catch (e) {}
+    location.reload();
+  };
+  $('del-all').onclick = () => {
+    if (!sure()) return;
+    try { Object.keys(localStorage).filter(k => k === 'mm_jugadores' || k === 'matematicas_magicas_v2' || k.startsWith('letra_')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    location.reload();
+  };
 })();
 </script>
 </body>
